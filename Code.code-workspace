@@ -1,0 +1,18 @@
+{
+	"folders": [
+		{
+			"path": "../../../Code"
+		},
+		{
+			"name": "Bicycle-Computer",
+			"path": "."
+		}
+	],
+	"settings": {
+		"clangd.path": "/home/nhund/.platformio/packages/tool-clangd-esp/bin/clangd",
+		"clangd.arguments": [
+			"--compile-commands-dir=/home/nhund/Documents/PlatformIO/Projects/Bicycle-Computer/.cache/clangd",
+			"--query-driver=/home/nhund/.platformio/packages/toolchain-*/bin/*,/home/nhund/.platformio/packages/tool-*/bin/*"
+		]
+	}
+}

@@ -1,9 +1,9 @@
 //Pin assignments for the screen
 #define DataClock  D3
-#define DisChipSelect D11 //not used, set to impossible pin, CS grounded on screen
+#define DisChipSelect -1 //not used, set to impossible pin, CS grounded on screen
 #define DisReset D5
 #define DisBackLight D6 //<this uses inverted logic
-#define DisRotation 1
+#define DisRotation 2
 //settings for the screen
 #define DisContrast 60 
 //Button(s)

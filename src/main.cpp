@@ -12,6 +12,7 @@ Adafruit_PCD8544 display = Adafruit_PCD8544(DataClock, DisChipSelect, DisReset);
 void setup()   {
   display.begin();
   display.setContrast(DisContrast);
+  display.setRotation(DisRotation);
   display.clearDisplay();
   display.display();
   delay(500);

@@ -18,7 +18,7 @@
 #define PedalSense D4
 //math stuff
 #define WheelCircum 85.08//inches 27x1.25
-#define MinPulse 80000 //25 ms lockout
+#define MinPulse 80000 //80 ms lockout
 #define StopTimeout 2500000 //2.5 second stop timeout (in us)
 #define DisplayRefresh 250 // 4 hz refresh
 #define US_Per_Hour 3.6e9

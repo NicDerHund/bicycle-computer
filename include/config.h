@@ -6,6 +6,9 @@
 #define DisReset D5
 #define DisBackLight D6 //<this uses inverted logic
 #define DisRotation 2
+#define Dis_height 48
+#define Dis_width 84
+#define Dis_invert true //is the backlight inverted?
 //settings for the screen
 #define DisContrast 60 
 //Button(s)

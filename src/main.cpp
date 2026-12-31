@@ -1,13 +1,7 @@
-
-
-#include <SPI.h>
-#include <Adafruit_GFX.h>
-#include <Adafruit_PCD8544.h>
 #include <config.h>
 #include <cstdint>
 #include "Arduino.h"
-#include "Ayu.xbm"
-#include "HardwareSerial.h"
+#include "splash/Ayu.xbm"
 #include "driver/gpio.h"
 #include "esp32-hal-gpio.h"
 #include "esp32-hal.h"
@@ -15,7 +9,11 @@
 #include "esp_sleep.h"
 #include "hal/gpio_types.h"
 #include "soc/gpio_num.h"
+#include "drivers/screen.h"
 
+
+//setting objects (only took 10 years to learn)
+Display lcd;
 
 volatile uint32_t LastPulse_us = 0;
 volatile uint32_t PulseDelta_us = 0;
@@ -31,11 +29,6 @@ float Speed_mph = 0.0f;
 float Trip_mi = 0.00f;
 
 uint8_t BtnHeld =  0;
-enum ScreenMode : uint8_t { MODE_SPEED, MODE_TRIP, MODE_SETUP, MODE_COUNT };
-
-
-//Putting the dispay on the SPI bus
-Adafruit_PCD8544 display = Adafruit_PCD8544(DisDC, DisChipSelect, DisReset);
 
 // one press = one event, including bounce on release
 uint8_t debounce(uint8_t mask, uint32_t now) {
@@ -72,56 +65,6 @@ void IRAM_ATTR onWheelPulse(){
 void IRAM_ATTR onLeftButton() {BtnMask |=0x01;}
 void IRAM_ATTR onRightButton() {BtnMask |=0x02;}
 
-//display stuff
-
-void renderDisplay (float mph, float distance, uint8_t mode){
-  //TODO Serial taking place for now
-  if (DebugMode == true){
-    Serial.print("display ");
-    Serial.print("\t MPH: ");
-    Serial.print(mph);
-    Serial.print("\t Trip: ");
-    Serial.print(distance);
-    Serial.print("\t Mode: ");
-    Serial.print(mode);
-    Serial.print("\t");
-    Serial.println();
-  }
-  display.clearDisplay();
-display.setCursor(0, 0);
-switch (mode) {
-  case MODE_SPEED:
-    display.setTextSize(1);
-    display.print("SPEEEEEEEED!!");
-    display.setCursor(10, 10);
-    display.setTextSize(3);
-    display.print(mph, 1);
-  break;
-
-  case MODE_TRIP:  
-    display.print("Trip: ");
-    display.print(distance, 2);
-  break;
-
-  case MODE_SETUP: 
-    display.print("Setup");
-  break;
-}
-display.display();
-}
-
-void logWakeReason() {
-  if (!DebugMode || !Serial) return;
-
-  esp_sleep_wakeup_cause_t cause = esp_sleep_get_wakeup_cause();
-  Serial.print(F("Wake cause: "));
-  switch (cause) {
-    case ESP_SLEEP_WAKEUP_GPIO:  Serial.println(F("GPIO (reed/button)")); break;
-    case ESP_SLEEP_WAKEUP_TIMER: Serial.println(F("Timer (4 Hz tick)"));   break;
-    default:                     Serial.printf("Other (%d)\n", (int)cause); break;
-  }
-}
-
 void goToSleep() {
   const gpio_num_t pins[] = {(gpio_num_t)WheelSense, (gpio_num_t)LeftButton, (gpio_num_t)RightButton};
 
@@ -134,11 +77,10 @@ void goToSleep() {
   esp_sleep_enable_gpio_wakeup();
   esp_light_sleep_start();
 
-  digitalWrite(DisBackLight, LOW);   // backlight on (inverted)
-  display.begin(DisContrast);        // reinitialize the LCD
-  display.setRotation(DisRotation);
-  display.clearDisplay();
-  display.display();
+  //insert code to turn of display here
+
+
+
   LastDisplay_ms = 0;                // redraw right away
 
   for (auto pin : pins) {
@@ -163,30 +105,16 @@ void setup()   {
   attachInterrupt(digitalPinToInterrupt(LeftButton), onLeftButton,FALLING);
   attachInterrupt(digitalPinToInterrupt(RightButton), onRightButton, FALLING);
 
-  //tinkering with the display will adjust later
-  display.begin();
-  display.setCursor(0,0);
-  display.setContrast(DisContrast);
-  display.setRotation(DisRotation);
-  digitalWrite(DisBackLight, LOW);
-  display.clearDisplay();
-  display.display();
-  delay(500);
-  display.drawXBitmap(0, 0, Ayu_bits, Ayu_width, Ayu_height, BLACK);
-  display.display(); // show splashscreen
-  delay(2000);
-  display.setCursor(0,0);
-  StayAwake = (digitalRead(LeftButton) == LOW);  // hold left at boot to disable sleep
-  display.clearDisplay();
-  display.setTextSize(1);
-  display.setTextColor(BLACK);
-  display.println(StayAwake ? "Programming" : "Normal");
-  display.println("Mode!!");
-  display.display();
-  delay(1000);
-  digitalWrite(DisBackLight, HIGH);
   BtnMask = 0;                 // ignore presses made during boot
   LastActivity_ms = millis();  // start the idle timer now
+  
+  //initiate and set up the display, then throw up a splash
+  lcd.Init();
+  lcd.SetBackLight(true);
+  lcd.ImageFull(Ayu_bits);
+  delay (5000);
+  lcd.SetBackLight(false);
+  lcd.Clear();
 }
 
 
@@ -235,15 +163,8 @@ if (Press & BTN_Select) {
 // 3. 4 Hz display update
   if (ui_dirty || (Now_ms - LastDisplay_ms) >= DisplayRefresh) {
     LastDisplay_ms = Now_ms;
-    renderDisplay(Speed_mph, Trip_mi, UImode);
-    Serial.print("Debug");
-    Serial.print("\t Delta_us: ");
-    Serial.print(Delta_us);
-    Serial.print("\t LastPulse_us: ");
-    Serial.print(LastPulse_us);
-    Serial.println();
-
-
+    lcd.RenderDisplay(Speed_mph, Trip_mi, UImode);
+    
   }
 
   // 4. Sleep until next GPIO wake or next 250 ms frame

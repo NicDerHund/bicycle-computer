@@ -74,13 +74,13 @@ void goToSleep() {
     // wake on any change from the current level, even if parked on the magnet
     gpio_wakeup_enable(pin, gpio_get_level(pin) ? GPIO_INTR_LOW_LEVEL : GPIO_INTR_HIGH_LEVEL);
   }
-  esp_sleep_enable_gpio_wakeup();
-  esp_light_sleep_start();
+  esp_sleep_enable_gpio_wakeup(); //prepare for sleep
+  lcd.Clear();
+  lcd.SetBackLight(false);
+  esp_light_sleep_start();//night night
 
   //insert code to turn of display here
-
-
-
+  lcd.Init();
   LastDisplay_ms = 0;                // redraw right away
 
   for (auto pin : pins) {

@@ -29,6 +29,7 @@ float Speed_mph = 0.0f;
 float Trip_mi = 0.00f;
 
 uint8_t BtnHeld =  0;
+bool LightState = false;
 
 // one press = one event, including bounce on release
 uint8_t debounce(uint8_t mask, uint32_t now) {
@@ -145,17 +146,28 @@ void loop() {
   }
 // 2. Handle buttons & debounce in main loop
   bool ui_dirty = false;
-uint8_t Press = debounce(Btns, Now_ms);
+  uint8_t Press = debounce(Btns, Now_ms);
 
-if (Press & BTN_Mode) {
+if (Press & BTN_Mode) 
+{
   UImode = (UImode + 1) % MODE_COUNT;
   ui_dirty = true;
 }
-if (Press & BTN_Select) {
+if (Press & BTN_Select) 
+{
+  
   switch (UImode) {
-    case MODE_SPEED: /* e.g. toggle backlight */ break;
-    case MODE_TRIP:  Trip_mi = 0.0f;             break;
-    case MODE_SETUP: /* e.g. change contrast */  break;
+    case MODE_SPEED:
+    LightState = !LightState; //toggle backlight
+    break;
+
+    case MODE_TRIP:  
+    Trip_mi = 0.0f; //reset trip
+    break;
+
+    case MODE_SETUP: 
+    goToSleep();
+    break;
   }
   ui_dirty = true;
 }
@@ -164,7 +176,7 @@ if (Press & BTN_Select) {
   if (ui_dirty || (Now_ms - LastDisplay_ms) >= DisplayRefresh) {
     LastDisplay_ms = Now_ms;
     lcd.RenderDisplay(Speed_mph, Trip_mi, UImode);
-    
+    lcd.SetBackLight(LightState);
   }
 
   // 4. Sleep until next GPIO wake or next 250 ms frame

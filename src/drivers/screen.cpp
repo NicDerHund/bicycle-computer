@@ -27,15 +27,18 @@ void Display::RenderDisplay (float speed_mph, float distance_mi, uint8_t mode)
     screen.clearDisplay();
 
     //separating out whole and tenths
-        float clamped = (speed_mph < 0.0f) ? 0.0f : speed_mph;
-        uint32_t tenths_total = (uint32_t)lroundf(clamped * 10.0f);
+    float clamped = (speed_mph < 0.0f) ? 0.0f : speed_mph;
+    uint32_t tenths_total = (uint32_t)lroundf(clamped * 10.0f);
 
-        uint16_t whole = tenths_total / 10;   // e.g. 12 for 12.3
-        uint8_t  tenths = tenths_total % 10; // e.g. 3  for 12.3
+    uint16_t whole = tenths_total / 10;   // e.g. 12 for 12.3
+    uint8_t  tenths = tenths_total % 10; // e.g. 3  for 12.3
 
     screen.setCursor(0, 0);
     switch (mode) {
       case MODE_SPEED:
+        
+        //Set some things
+        screen.setTextColor(BLACK, WHITE);
         
         //top line
         screen.setTextSize(1);
@@ -48,7 +51,7 @@ void Display::RenderDisplay (float speed_mph, float distance_mi, uint8_t mode)
         screen.printf("%02d",whole);
         
         screen.setTextSize(2);
-        screen.setCursor((screen.getCursorX()-5), (screen.getCursorY()+8)); // nudge Y to match visual baseline
+        screen.setCursor((screen.getCursorX()-2), (screen.getCursorY()+8)); // nudge Y to match visual baseline
         screen.print('.');
         screen.print(tenths);
 
@@ -56,19 +59,44 @@ void Display::RenderDisplay (float speed_mph, float distance_mi, uint8_t mode)
         screen.setCursor(0,35);
         screen.setTextSize(1);
         screen.print("Trip:");
-        screen.setCursor(screen.getCursorX(),38);
         screen.print(distance_mi,2);
       break;
 
       case MODE_TRIP:
+        //Set some things
+        screen.setTextColor(BLACK, WHITE);
+        
+        //top line
         screen.setTextSize(1);
-        screen.print("Trip: ");
-        screen.print(distance_mi, 2);
+        screen.setCursor(0, 0);
+        screen.print("Speed");
+
+        //middle line
+        screen.setCursor(16, 8);
+        screen.setTextSize(3);
+        screen.printf("%02d",whole);
+        
+        screen.setTextSize(2);
+        screen.setCursor((screen.getCursorX()-2), (screen.getCursorY()+8)); // nudge Y to match visual baseline
+        screen.print('.');
+        screen.print(tenths);
+
+        //bottom line
+        screen.setTextColor(WHITE,BLACK); //invert color for indication
+        screen.setCursor(0,35);
+        screen.setTextSize(1);
+        screen.print("Trip:");
+        screen.print(distance_mi,2);
       break;
 
       case MODE_SETUP:
+
+        //Set some things
+        screen.setTextColor(BLACK, WHITE);
+
         screen.setTextSize(1);
-        screen.print("Setup");
+        screen.println("Setup");
+        screen.print("Sleep?");
       break;
     }
     screen.display();

@@ -46,9 +46,9 @@ void Display::RenderDisplay (float speed_mph, float distance_mi, uint8_t mode)
         screen.print("Speed");
 
         //middle line
-        screen.setCursor(16, 8);
+        screen.setCursor(5, 11);
         screen.setTextSize(3);
-        screen.printf("%02d",whole);
+        screen.printf("%2d",whole);
         
         screen.setTextSize(2);
         screen.setCursor((screen.getCursorX()-2), (screen.getCursorY()+8)); // nudge Y to match visual baseline
@@ -56,7 +56,7 @@ void Display::RenderDisplay (float speed_mph, float distance_mi, uint8_t mode)
         screen.print(tenths);
 
         //bottom line
-        screen.setCursor(0,35);
+        screen.setCursor(0,40);
         screen.setTextSize(1);
         screen.print("Trip:");
         screen.print(distance_mi,2);
@@ -72,9 +72,9 @@ void Display::RenderDisplay (float speed_mph, float distance_mi, uint8_t mode)
         screen.print("Speed");
 
         //middle line
-        screen.setCursor(16, 8);
+        screen.setCursor(5, 11);
         screen.setTextSize(3);
-        screen.printf("%02d",whole);
+        screen.printf("%2d",whole);
         
         screen.setTextSize(2);
         screen.setCursor((screen.getCursorX()-2), (screen.getCursorY()+8)); // nudge Y to match visual baseline
@@ -83,7 +83,7 @@ void Display::RenderDisplay (float speed_mph, float distance_mi, uint8_t mode)
 
         //bottom line
         screen.setTextColor(WHITE,BLACK); //invert color for indication
-        screen.setCursor(0,35);
+        screen.setCursor(0,40);
         screen.setTextSize(1);
         screen.print("Trip:");
         screen.print(distance_mi,2);

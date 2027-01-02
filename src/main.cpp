@@ -67,7 +67,7 @@ void IRAM_ATTR onLeftButton() {BtnMask |=0x01;}
 void IRAM_ATTR onRightButton() {BtnMask |=0x02;}
 
 void goToSleep() {
-  const gpio_num_t pins[] = {(gpio_num_t)WheelSense, (gpio_num_t)LeftButton, (gpio_num_t)RightButton};
+  const gpio_num_t pins[] = {(gpio_num_t)WheelSense, (gpio_num_t)LeftButton};
 
   digitalWrite(DisBackLight, HIGH);  // off (inverted)
   for (auto pin : pins) {
@@ -80,8 +80,9 @@ void goToSleep() {
   lcd.SetBackLight(false);
   esp_light_sleep_start();//night night
 
-  //insert code to turn of display here
+  
   lcd.Init();
+  UImode = MODE_SPEED;
   LastDisplay_ms = 0;                // redraw right away
 
   for (auto pin : pins) {
